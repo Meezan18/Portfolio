@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mohammed Meezan Z - Resume</title>
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#2a1b0f;--body:#33281e;--muted:#76644f;--acc:#7a4f27;--rule:#ddc9a3;--band:#f2e3c4}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--body)}
+body{font-family:Carlito,Calibri,Arial,sans-serif;font-size:10pt;line-height:1.3;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;min-height:297mm;position:relative}
+.page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.2mm;background:var(--acc)}
+header{background:var(--band);padding:8.5mm 17mm 6mm 19mm;border-bottom:.35mm solid var(--rule)}
+h1{margin:0;font-family:Poppins,Arial,sans-serif;font-size:24pt;font-weight:600;color:var(--ink);letter-spacing:-.015em;line-height:1}
+.title{margin:1.6mm 0 2.4mm;font-size:12pt;font-weight:600;color:var(--acc)}
+.contact{margin:0;font-size:9.8pt;color:var(--body)}
+.contact a{color:var(--body);text-decoration:none}
+.contact .sep{color:var(--acc);white-space:pre}
+main{padding:5mm 17mm 0 19mm}
+h2{margin:4.1mm 0 1.9mm;font-size:10.6pt;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:3mm}
+h2::after{content:"";flex:1;height:.3mm;background:var(--rule)}
+main>section:first-child h2{margin-top:0}
+p{margin:0}
+.summary{font-size:10.2pt;line-height:1.38;color:var(--body)}
+.item{margin-bottom:2.8mm;break-inside:avoid}
+.item:last-child{margin-bottom:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
+.role{font-size:10.6pt;font-weight:700;color:var(--ink)}
+.date{font-size:9.5pt;font-weight:600;color:var(--ink);white-space:nowrap}
+.org{font-size:9.9pt;font-weight:600;color:var(--acc)}
+.loc{font-size:9.5pt;color:var(--muted);white-space:nowrap}
+.tech{font-size:9.3pt;color:var(--muted);margin-top:.6mm}
+.tech b{font-weight:600;color:var(--body)}
+ul{margin:1mm 0 0;padding-left:4.2mm}
+li{margin:.45mm 0;padding-left:.6mm}
+li::marker{color:var(--acc)}
+.skills{display:grid;grid-template-columns:36mm 1fr;row-gap:1.2mm;column-gap:3mm}
+.skills dt{font-weight:700;color:var(--ink)}
+.skills dd{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:9mm}
+.plain{margin:0;padding-left:4.2mm}
+</style></head>
+<body><div class="page">
+<header>
+ <h1>Mohammed Meezan Z</h1>
+ <div class="title">Software Developer | Full-Stack Web Development</div>
+ <p class="contact">meezan.codes@gmail.com<span class="sep"> | </span><a href="https://www.linkedin.com/in/mohammed-meezan-z-005798270">linkedin.com/in/mohammed-meezan-z-005798270</a><span class="sep"> | </span><a href="https://github.com/Meezan18">github.com/Meezan18</a><span class="sep"> | </span>India</p>
+</header>
+<main>
+<section><h2>Professional Summary</h2>
+<p class="summary">Software developer completing an integrated M.Tech in Computer Science, with industry experience delivering client websites. Builds responsive web applications with React, TypeScript, Node.js and Tailwind CSS, and back-end services in Python. Research presented at IEEE CEEE 2026.</p>
+</section>
+
+<section><h2>Professional Experience</h2>
+<div class="item">
+ <div class="row"><span class="role">Software Engineer Intern</span><span class="date">May 2026 – Present</span></div>
+ <div class="row"><span class="org">Global Tech Professionals</span><span class="loc">Dartford, United Kingdom</span></div>
+ <ul>
+  <li>Built and delivered client websites with integrated email services, using React, Node.js and Tailwind CSS.</li>
+  <li>Maintain the company's websites on GitHub, and upgraded its sites and services.</li>
+ </ul>
+</div>
+<div class="item">
+ <div class="row"><span class="role">Web Developer Intern</span><span class="date">Sep 2024 – Oct 2024</span></div>
+ <div class="row"><span class="org">SplendensLab</span><span class="loc">Salem, India</span></div>
+ <ul>
+  <li>Rebuilt landing pages of well-known sites in HTML, CSS, JavaScript and Bootstrap to learn responsive design.</li>
+ </ul>
+</div>
+</section>
+
+<section><h2>Key Projects</h2>
+<div class="item">
+ <div class="row"><span class="role">Parallax – AI Race-Strategy Engine for Formula 1</span><span class="date">2026</span></div>
+ <div class="tech"><b>Tech:</b> Python, FastAPI, NumPy, pandas, Next.js, TypeScript, WebSockets, PostgreSQL, Docker</div>
+ <ul>
+  <li>Replays real Grand Prix data and races an AI shadow car that makes every strategy call live, with no hindsight.</li>
+  <li>Refits the tyre model each lap (±0.006 s/lap) and re-optimises pit strategy live on a 60 fps track map.</li>
+ </ul>
+</div>
+<div class="item">
+ <div class="row"><span class="role">MissionGuard – Explainable Satellite Collision Avoidance</span><span class="date">2026</span></div>
+ <div class="tech"><b>Tech:</b> Python, NumPy, Flask, SHAP, pytest</div>
+ <ul>
+  <li>Ranks avoidance burns on six objectives and explains each choice with SHAP, with a human approving every burn.</li>
+  <li>Achieved 0.981 mission preservation vs 0.893 for the best baseline across 48 scenarios, with zero new conjunctions.</li>
+ </ul>
+</div>
+<div class="item">
+ <div class="row"><span class="role">Delivah – Grocery Delivery Platform</span><span class="date">2026</span></div>
+ <div class="tech"><b>Tech:</b> React 19, Vite, React Router, Zustand, Recharts, GitHub Actions</div>
+ <ul>
+  <li>Built four role-based apps (customer, vendor, rider, admin) across 23 screens, deployed with GitHub Actions.</li>
+ </ul>
+</div>
+</section>
+
+<section><h2>Technical Skills</h2>
+<dl class="skills">
+ <dt>Languages</dt><dd>JavaScript, TypeScript, Python, HTML5, CSS3, SQL</dd>
+ <dt>Front-end</dt><dd>React, Next.js, Tailwind CSS, Bootstrap, Vite</dd>
+ <dt>Back-end and data</dt><dd>Node.js, FastAPI, Flask, REST APIs, WebSockets, PostgreSQL, NumPy, pandas</dd>
+ <dt>Tools</dt><dd>Git, GitHub Actions, Docker, pytest, Figma</dd>
+</dl>
+</section>
+
+<section><h2>Education</h2>
+<div class="item">
+ <div class="row"><span class="role">M.Tech (Integrated, 5 years), Computer Science and Engineering</span><span class="date">Nov 2022 – May 2027</span></div>
+ <div class="row"><span class="org">Erode Sengunthar Engineering College</span><span class="loc">Erode, India</span></div>
+</div>
+</section>
+
+<section><h2>Publication</h2>
+<p><b>MissionGuard: Explainable, Mission-Aware Decision Support for Satellite Collision Avoidance</b>, IEEE CEEE 2026</p>
+</section>
+
+<section><h2>Certifications and Languages</h2>
+<dl class="skills">
+ <dt>Certifications</dt><dd>UX Design Thinking with AI; Build Dynamic User Interfaces for Websites; Frontend Web Developer; Quantum Technologies and Applications</dd>
+ <dt>Languages</dt><dd>English (Professional), Tamil (Professional), Hindi (Professional), Urdu (Native)</dd>
+</dl>
+</section>
+</main>
+</div></body></html>
