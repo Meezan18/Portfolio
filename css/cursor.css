@@ -1,0 +1,76 @@
+/* cursor */
+.cur {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 99;
+  pointer-events: none;
+  display: none;
+}
+.cur .dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cur .ring {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  display: grid;
+  place-items: center;
+  transition:
+    width 0.35s,
+    height 0.35s,
+    margin 0.35s,
+    background 0.35s,
+    opacity 0.3s;
+}
+.cur .ring span {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cur.view .ring {
+  width: 96px;
+  height: 96px;
+  margin: -48px;
+  background: var(--accent);
+}
+.cur.view .ring span {
+  opacity: 1;
+}
+.cur.hov .ring {
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+}
+.cur.xr .ring {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cur {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .hint i::after {
+    animation: none;
+  }
+  .cur {
+    display: none !important;
+  }
+  .manifesto p .w {
+    color: var(--ink);
+  }
+}
