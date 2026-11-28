@@ -341,6 +341,45 @@
   .work.gal .f-num {
     display: none;
   }
+  .work.gal .file.tight {
+    padding: clamp(16px, 2vw, 28px);
+    gap: 12px;
+  }
+  .work.gal .file.tight .f-text {
+    gap: 10px;
+  }
+  .work.gal .file.tight .f-title {
+    font-size: clamp(52px, 10vh, 110px);
+  }
+  .work.gal .file.tight .f-pitch {
+    font-size: clamp(18px, 2.6vh, 24px);
+  }
+  .work.gal .file.tight .f-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .work.gal .file.tight .f-proof div {
+    padding-block: 10px 8px;
+  }
+  .work.gal .file.tight .f-proof strong {
+    font-size: clamp(26px, 4.4vh, 38px);
+  }
+  .work.gal .file.tight .f-bar {
+    padding-bottom: 10px;
+  }
+  .work.gal .file.tighter .f-desc {
+    display: none;
+  }
+  .work.gal .file.tighter .f-tags {
+    display: none;
+  }
+  .work.gal .file.tighter .badge {
+    display: none;
+  }
   .work.gal .gal-end {
     flex: 0 0 auto;
     width: min(40vw, 520px);

@@ -80,6 +80,19 @@
       },
     });
     // each plate drifts its media slightly for depth
+    const fit = () =>
+      files.forEach((f) => {
+        f.classList.remove('tight', 'tighter');
+        const over = () =>
+          f.scrollHeight > f.clientHeight + 1 ||
+          [...f.querySelectorAll('.f-links')].some(
+            (l) => l.getBoundingClientRect().bottom > f.getBoundingClientRect().bottom - 8,
+          );
+        if (over()) f.classList.add('tight');
+        if (over()) f.classList.add('tighter');
+      });
+    fit();
+    addEventListener('resize', fit);
     requestAnimationFrame(() => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -104,6 +117,7 @@
         );
     });
     return () => {
+      files.forEach((f) => f.classList.remove('tight', 'tighter'));
       work.classList.remove('gal');
       const inner = work.querySelector('.inner');
       inner.prepend(head);
@@ -114,4 +128,9 @@
       gsap.set(track, { clearProps: 'transform' });
     };
   });
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
+  addEventListener('load', () => ScrollTrigger.refresh());
+  if (document.fonts && document.fonts.ready)
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();

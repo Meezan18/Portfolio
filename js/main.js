@@ -477,6 +477,107 @@
     obx.drawImage(tmpC, 0, 0);
     obx.globalAlpha = 1;
   }
+  // anatomical heart with coronary veins, drawn in a 100x120 box
+  const H_BODY = new Path2D(
+    'M31 50 C19 50 13 62 16 75 C19 88 32 98 47 106 C57 111 66 116 73 114 C79 111 85 99 88 85 C91 70 90 57 84 51 C80 47 74 47 70 49 C64 46 54 46 47 49 C42 47 36 48 31 50 Z',
+  );
+  const H_AORTA = new Path2D('M47 50 L47 30 C47 15 71 12 73 26 L73 38');
+  const H_SVC = new Path2D('M34 50 L33 16');
+  const H_PULM = new Path2D('M60 50 C62 38 72 33 86 34 L94 31 M86 34 L92 40');
+  const H_BR = new Path2D('M53 19 L51 5 M60 16 L60 3 M67 17 L70 5');
+  const H_VEINS = [
+    ['M50 52 C52 64 56 78 62 92 C66 100 69 106 71 111', 2.4],
+    ['M38 52 C30 58 24 66 22 76 C21 84 26 92 32 98', 2.1],
+    ['M64 52 C72 52 80 56 86 62', 1.9],
+    ['M53 64 C58 66 64 68 72 66 C76 65 79 63 82 64', 1.3],
+    ['M56 76 C62 80 70 80 80 76', 1.3],
+    ['M59 86 C64 92 70 94 78 92', 1.2],
+    ['M52 68 C46 74 42 80 40 88 C39 92 40 96 41 99', 1.2],
+    ['M57 82 C52 88 48 94 46 100', 1.1],
+    ['M24 70 C30 74 34 80 36 88', 1.1],
+    ['M27 90 C34 92 40 96 44 102', 1.0],
+    ['M76 55 C77 62 80 68 84 72', 1.0],
+    ['M66 70 C69 74 70 78 69 83', 0.8],
+    ['M45 80 C42 84 36 86 31 85', 0.8],
+    ['M62 92 C60 98 58 102 55 104', 0.8],
+  ].map(([d, w]) => [new Path2D(d), w]);
+  function drawRealHeart(x, cx, cy, S, beat, alpha) {
+    x.save();
+    x.globalAlpha = alpha;
+    x.translate(cx, cy);
+    x.scale(S / 100, S / 100);
+    x.translate(-50, -60);
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    // vessels (tubes)
+    const tube = (p, w) => {
+      x.strokeStyle = '#1c0904';
+      x.lineWidth = w + 2;
+      x.stroke(p);
+      x.strokeStyle = '#7a3218';
+      x.lineWidth = w;
+      x.stroke(p);
+      x.strokeStyle = '#b85a32';
+      x.lineWidth = w * 0.45;
+      x.stroke(p);
+      x.save();
+      x.translate(-w * 0.18, -w * 0.05);
+      x.strokeStyle = 'rgba(255,200,160,.55)';
+      x.lineWidth = w * 0.14;
+      x.stroke(p);
+      x.restore();
+    };
+    tube(H_SVC, 9);
+    tube(H_PULM, 9);
+    tube(H_BR, 4);
+    tube(H_AORTA, 11);
+    // body
+    const g = x.createRadialGradient(42, 66, 4, 52, 78, 52);
+    g.addColorStop(
+      0,
+      `rgb(${(206 + beat * 40) | 0},${(112 + beat * 30) | 0},${(70 + beat * 20) | 0})`,
+    );
+    g.addColorStop(0.45, '#9a4424');
+    g.addColorStop(1, '#3e1408');
+    x.fillStyle = g;
+    x.fill(H_BODY);
+    // muscle sheen
+    x.save();
+    x.clip(H_BODY);
+    const sh = x.createLinearGradient(20, 50, 70, 110);
+    sh.addColorStop(0, 'rgba(255,210,170,.22)');
+    sh.addColorStop(0.35, 'rgba(255,210,170,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,.35)');
+    x.fillStyle = sh;
+    x.fillRect(0, 0, 100, 120);
+    // veins: shadow, body, highlight
+    H_VEINS.forEach(([p, w]) => {
+      x.strokeStyle = 'rgba(25,6,2,.55)';
+      x.lineWidth = w + 1.2;
+      x.save();
+      x.translate(0.5, 0.6);
+      x.stroke(p);
+      x.restore();
+    });
+    H_VEINS.forEach(([p, w]) => {
+      x.strokeStyle = '#c75a38';
+      x.lineWidth = w;
+      x.stroke(p);
+    });
+    H_VEINS.forEach(([p, w]) => {
+      x.strokeStyle = 'rgba(255,196,160,.75)';
+      x.lineWidth = w * 0.32;
+      x.save();
+      x.translate(-w * 0.2, -w * 0.2);
+      x.stroke(p);
+      x.restore();
+    });
+    x.restore();
+    x.strokeStyle = 'rgba(20,5,2,.8)';
+    x.lineWidth = 1.2;
+    x.stroke(H_BODY);
+    x.restore();
+  }
   // x-ray state
   let px = null,
     py = null,
@@ -485,6 +586,7 @@
     xrT = 0,
     xpx = 0,
     xpy = 0;
+  let heartV = 0;
   P.addEventListener('pointermove', (e) => {
     const b = P.getBoundingClientRect();
     px = e.clientX - b.left;
@@ -521,6 +623,47 @@
     xx.arc(xpx, xpy, xr, 0, Math.PI * 2);
     xx.clip();
     xx.drawImage(ascii, 0, 0, W, H);
+    // heartbeat: an anatomical heart behind the pocket square, only visible through the lens
+    const HX = W * 0.79,
+      HY = H * 0.86,
+      HS = W * 0.12,
+      near = Math.hypot(xpx - HX, xpy - HY) < xr + HS * 0.4;
+    heartV += ((near ? 1 : 0) - heartV) * 0.12;
+    if (heartV > 0.02) {
+      const T = 60 / 72,
+        ph = (t % T) / T,
+        beat =
+          Math.exp(-(((ph - 0.03) / 0.045) ** 2)) + 0.6 * Math.exp(-(((ph - 0.2) / 0.05) ** 2));
+      const sq = 1 - Math.min(1, beat) * 0.06;
+      xx.save();
+      xx.shadowColor = 'rgba(255,110,60,.9)';
+      xx.shadowBlur = beat * 26;
+      drawRealHeart(xx, HX, HY, HS * sq, Math.min(1, beat), heartV);
+      xx.restore();
+      // ECG trace across the lens, in time with the beat
+      xx.globalAlpha = heartV;
+      xx.strokeStyle = '#ffb27a';
+      xx.lineWidth = 1.3;
+      xx.beginPath();
+      const ey = xpy - xr * 0.55,
+        x0 = xpx - xr,
+        span = xr * 2;
+      for (let i = 0; i <= 90; i++) {
+        const u = i / 90,
+          q = (((u * 1.4 - ph) % 1) + 1) % 1;
+        const yv =
+          (Math.exp(-(((q - 0.06) / 0.012) ** 2)) * -1 +
+            Math.exp(-(((q - 0.08) / 0.012) ** 2)) * 0.35 +
+            Math.exp(-(((q - 0.28) / 0.04) ** 2)) * -0.18) *
+          xr *
+          0.3;
+        i ? xx.lineTo(x0 + u * span, ey + yv) : xx.moveTo(x0 + u * span, ey + yv);
+      }
+      xx.stroke();
+      xx.globalAlpha = 1;
+      xx.textAlign = 'left';
+      xx.textBaseline = 'alphabetic';
+    }
     xx.restore();
     xx.strokeStyle = '#e3955a';
     xx.lineWidth = 1.2;
@@ -542,11 +685,20 @@
     if (xr > 40) {
       xx.font = '500 11px "JetBrains Mono",monospace';
       xx.fillStyle = '#e3955a';
-      xx.fillText(
-        'VIEW SOURCE · x' + Math.round(xpx) + ' y' + Math.round(xpy),
-        xpx + xr + 14,
-        xpy - xr * 0.6,
-      );
+      const lbl =
+          heartV > 0.5
+            ? 'HEARTBEAT.JS · 72 BPM'
+            : 'VIEW SOURCE · x' + Math.round(xpx) + ' y' + Math.round(xpy),
+        lw = xx.measureText(lbl).width;
+      const right = xpx + xr + 16 + lw < W,
+        lx = right ? xpx + xr + 16 : xpx - xr - 24 - lw,
+        ly = xpy - xr * 0.6 - 10;
+      xx.fillStyle = 'rgba(19,11,7,.82)';
+      xx.beginPath();
+      xx.roundRect(lx - 8, ly - 13, lw + 16, 20, 10);
+      xx.fill();
+      xx.fillStyle = '#ffb27a';
+      xx.fillText(lbl, lx, ly + 1);
     }
   }
 
@@ -732,17 +884,18 @@
       x2 = -(m2.scrollWidth / 2),
       vel = 0;
     let skOn = false;
-    ScrollTrigger.create({
-      trigger: '#skills',
-      start: 'top bottom',
-      end: 'bottom top',
-      onToggle: (s) => {
-        skOn = s.isActive;
+    new IntersectionObserver((es) => {
+      skOn = es[0].isIntersecting;
+    }).observe(document.getElementById('skills'));
+    let lastY = scrollY;
+    addEventListener(
+      'scroll',
+      () => {
+        vel = (scrollY - lastY) / 6;
+        lastY = scrollY;
       },
-      onUpdate: (s) => {
-        vel = s.getVelocity() / 300;
-      },
-    });
+      { passive: true },
+    );
     gsap.ticker.add(() => {
       if (!skOn) return;
       const sp = 1 + Math.min(Math.abs(vel), 12);
