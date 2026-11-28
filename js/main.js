@@ -16,7 +16,7 @@
           requestAnimationFrame(l);
         })();
 
-  // Smooth scroll
+  /* ---------- smooth scroll ---------- */
   let lenis = null;
   if (!reduce && window.Lenis && hasG) {
     try {
@@ -42,7 +42,7 @@
     }),
   );
 
-  // Menu
+  /* ---------- menu ---------- */
   const ov = document.getElementById('overlay'),
     ob = document.getElementById('openMenu');
   function toggleMenu(open) {
@@ -66,7 +66,9 @@
       .join('');
   });
 
-  // Portrait: canvases and x-ray hover
+  /* =========================================================
+     LENS FEED + X-RAY on the portrait
+     ========================================================= */
   const P = document.getElementById('portrait'),
     img = document.getElementById('faceImg');
   const lc = document.getElementById('lens'),
@@ -326,9 +328,11 @@
     }
   }
 
-  // Hero shadow: project screens inside the silhouette
+  /* ---------- hero shadow: project screens inside the silhouette ---------- */
   const orbC = document.getElementById('orbitBack'),
     obx = orbC.getContext('2d');
+  const softC = document.getElementById('orbitSoft'),
+    sfx = softC.getContext('2d');
   const SX = 0.32,
     SY = 0.06;
   let SW = 0,
@@ -338,13 +342,37 @@
     scanC = null,
     tmpC = null,
     tmpX = null;
-  const reelSrc = ['p-dash', 'mg-top', 'dv-customer', 'mg-queue', 'p-setup', 'dv-admin'];
+  const reelSrc = ['p-dash', 'mg-top', 'dv-customer'];
   const reel = reelSrc.map((n) => {
     const o = { img: new Image(), baked: null };
     o.img.decoding = 'async';
     o.img.src = 'assets/images/' + n + '.webp';
     return o;
   });
+  const cl2 = (v) => Math.max(0, Math.min(1, v)),
+    ease = (q) => 1 - Math.pow(1 - q, 3);
+  const STORY = [
+    { v: 'sun', t: 'Born in India, 2005' },
+    { v: 'code', t: 'First lines of code' },
+    { v: 'grid', t: 'Fell for design' },
+    { o: reel[0], t: 'Built Parallax' },
+    { o: reel[1], t: 'Built MissionGuard' },
+    { o: reel[2], t: 'Built Delivah' },
+    { v: 'next', t: 'Next: building with you' },
+  ];
+  window.__storyTitles = STORY.map((c) => c.t);
+  const CODE = [
+    'const me = { born: "18.02.2005", from: "India" };',
+    'function build(idea) {',
+    '  const ui = sketch(idea);',
+    '  return ship(polish(ui));',
+    '}',
+    'for (const day of life) {',
+    '  learn(); design(); code();',
+    '}',
+    'import { curiosity } from "./me";',
+    'while (true) make(better);',
+  ];
   function bake(o) {
     const im = o.img;
     if (!im.complete || !im.naturalWidth) return null;
@@ -423,7 +451,7 @@
       ty = hpx != null ? hpy : 0.18 + Math.cos(t * 0.5) * 0.06;
     lx0 += (tx - lx0) * 0.06;
     ly0 += (ty - ly0) * 0.06;
-    const dx = -(lx0 - 0.5) * W * 0.3,
+    const dx = -(lx0 - 0.5) * W * 0.46,
       dy = Math.max(0, 0.55 - ly0) * H * 0.05,
       ox = SX * W,
       oy = SY * H;
@@ -431,8 +459,8 @@
     x.globalCompositeOperation = 'source-over';
     x.clearRect(0, 0, SW, SH);
     // 1) silhouette
-    const sc = 1.05,
-      sk = -(lx0 - 0.5) * 0.18;
+    const sc = 1.05 + Math.abs(lx0 - 0.5) * 0.14,
+      sk = -(lx0 - 0.5) * 0.26;
     x.save();
     x.translate(ox + W / 2 + dx, oy + H + dy);
     x.transform(1, 0, sk, 1, 0, 0);
@@ -443,23 +471,99 @@
     x.globalCompositeOperation = 'source-in';
     x.fillStyle = '#2a170c';
     x.fillRect(0, 0, SW, SH);
-    const DUR = 5,
+    // the shadow tells his story, chapter by chapter
+    const DUR = 4.6,
       k = t / DUR,
-      i0 = Math.floor(k) % reel.length,
+      ci = Math.floor(k) % STORY.length,
       p = k - Math.floor(k);
-    const shot = (o, pp, al) => {
-      const c = o.baked || bake(o);
-      if (!c || al <= 0) return;
-      const hx = ox + W / 2 + dx * 1.05,
-        iw = W * (0.92 + pp * 0.06),
-        ih = (iw * c.height) / c.width;
+    window.__story = { i: ci, p, n: STORY.length };
+    const hx = ox + W / 2 + dx * 1.05;
+    const scene = (c, pp, al) => {
+      if (al <= 0) return;
+      x.save();
       x.globalAlpha = al;
-      x.drawImage(c, hx - iw / 2 + (0.5 - pp) * W * 0.16, oy + H * 0.02, iw, ih);
-      x.globalAlpha = 1;
+      const top = oy + H * 0.02;
+      if (c.o) {
+        const b = c.o.baked || bake(c.o);
+        if (b) {
+          const iw = W * (0.92 + pp * 0.06),
+            ih = (iw * b.height) / b.width;
+          x.drawImage(b, hx - iw / 2 + (0.5 - pp) * W * 0.16, top, iw, ih);
+        }
+      } else if (c.v === 'sun') {
+        const sy = oy + H * (0.62 - 0.3 * ease(pp)),
+          g = x.createRadialGradient(hx, sy, 0, hx, sy, W * 0.34);
+        g.addColorStop(0, '#fff0d6');
+        g.addColorStop(0.18, '#ffc78f');
+        g.addColorStop(0.5, 'rgba(227,149,90,.55)');
+        g.addColorStop(1, 'rgba(227,149,90,0)');
+        x.fillStyle = g;
+        x.fillRect(0, 0, SW, SH);
+        x.fillStyle = 'rgba(42,23,12,.55)';
+        for (let yy = sy + W * 0.02; yy < oy + H; yy += W * 0.022)
+          x.fillRect(0, yy, SW, W * 0.006 + (yy - sy) * 0.012);
+      } else if (c.v === 'code') {
+        x.font = `500 ${Math.round(W * 0.022)}px "JetBrains Mono",monospace`;
+        const lh = W * 0.032,
+          off = (pp * lh * 8) % lh;
+        for (let r = 0; r < 44; r++) {
+          const yy = top + r * lh - off - pp * lh * 8 + lh * 8;
+          const ln = CODE[(r + Math.floor(pp * 8)) % CODE.length];
+          x.fillStyle = `rgba(255,${170 + ((r * 37) % 60)},120,${0.35 + ((r * 13) % 10) / 22})`;
+          x.fillText(ln, hx - W * 0.34, yy);
+        }
+      } else if (c.v === 'grid') {
+        const gs = W * 0.06,
+          dp = ease(cl2(pp / 0.7));
+        x.strokeStyle = 'rgba(255,190,140,.45)';
+        x.lineWidth = 1.2;
+        for (let gx = hx - W * 0.5; gx < hx + W * 0.5; gx += gs) {
+          x.beginPath();
+          x.moveTo(gx, top);
+          x.lineTo(gx, top + H * dp);
+          x.stroke();
+        }
+        for (let gy = top; gy < oy + H; gy += gs) {
+          x.beginPath();
+          x.moveTo(hx - W * 0.5, gy);
+          x.lineTo(hx - W * 0.5 + W * dp, gy);
+          x.stroke();
+        }
+        x.strokeStyle = 'rgba(255,220,180,.85)';
+        x.lineWidth = 2.2;
+        let a0 = W * 0.3,
+          cx_ = hx - W * 0.13,
+          cy_ = top + H * 0.12;
+        x.beginPath();
+        for (let q = 0; q < 5 * dp; q++) {
+          x.rect(cx_, cy_, a0, a0);
+          const r = a0 * 0.618;
+          cx_ += q % 4 === 0 ? a0 - r + 0 : 0;
+          a0 = r;
+        }
+        x.stroke();
+        x.beginPath();
+        x.arc(hx, top + H * 0.3, W * 0.12 * dp, 0, Math.PI * 2);
+        x.stroke();
+      } else if (c.v === 'next') {
+        const g = x.createRadialGradient(hx, top + H * 0.3, 0, hx, top + H * 0.3, W * 0.4);
+        const pu = 0.75 + 0.25 * Math.sin(t * 2.2);
+        g.addColorStop(0, `rgba(255,214,168,${0.85 * pu})`);
+        g.addColorStop(0.45, 'rgba(227,149,90,.35)');
+        g.addColorStop(1, 'rgba(227,149,90,0)');
+        x.fillStyle = g;
+        x.fillRect(0, 0, SW, SH);
+        if (Math.floor(t * 1.8) % 2 === 0) {
+          x.fillStyle = '#fff3e0';
+          x.fillRect(hx - W * 0.012, top + H * 0.24, W * 0.024, W * 0.05);
+        }
+      }
+      x.restore();
     };
     x.globalCompositeOperation = 'source-atop';
-    shot(reel[i0], p, 1);
-    if (p > 0.8) shot(reel[(i0 + 1) % reel.length], p - 0.8, (p - 0.8) / 0.2);
+    const fin = cl2(p / 0.14),
+      fout = cl2((1 - p) / 0.14);
+    scene(STORY[ci], p, Math.min(fin, 1) * Math.min(fout, 1) * 0.98 + 0.02);
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.drawImage(scanC, 0, 0);
     // 3) fade toward the floor
@@ -476,6 +580,14 @@
     obx.globalAlpha = 0.9;
     obx.drawImage(tmpC, 0, 0);
     obx.globalAlpha = 1;
+    // penumbra: a softer, wider copy pushed further from the light (blurred by CSS)
+    if (softC.width !== orbC.width) {
+      softC.width = orbC.width;
+      softC.height = orbC.height;
+    }
+    sfx.setTransform(1, 0, 0, 1, 0, 0);
+    sfx.clearRect(0, 0, softC.width, softC.height);
+    sfx.drawImage(tmpC, dx * Q * 0.35, 0, softC.width * 1.04, softC.height * 1.02);
   }
   // heart for the x-ray lens: translucent scan look, drawn in a 100x120 box
   const XR_BODY = new Path2D(
@@ -722,8 +834,8 @@
             : 'VIEW SOURCE · x' + Math.round(xpx) + ' y' + Math.round(xpy),
         lw = xx.measureText(lbl).width;
       const right = xpx + xr + 16 + lw < W,
-        lx = right ? xpx + xr + 16 : xpx - xr - 24 - lw,
-        ly = xpy - xr * 0.6 - 10;
+        lx = Math.max(10, Math.min(W - lw - 10, right ? xpx + xr + 16 : xpx - xr - 24 - lw)),
+        ly = Math.max(18, xpy - xr * 0.6 - 10);
       xx.fillStyle = 'rgba(19,11,7,.82)';
       xx.beginPath();
       xx.roundRect(lx - 8, ly - 13, lw + 16, 20, 10);
@@ -783,7 +895,7 @@
       buildAscii();
     });
 
-  // Intro
+  /* ---------- intro ---------- */
   const loader = document.getElementById('loader');
   if (hasG && !reduce) root.classList.add('js-sign');
   if (reduce || !hasG) {
@@ -800,7 +912,7 @@
         onUpdate: () => (out.textContent = String(Math.round(c.v)).padStart(2, '0')),
       })
       .to(loader, { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '+=.2')
-      .from('#bignum', { scale: 0.55, opacity: 0, duration: 1.4, ease: 'expo.out' }, '-=.45')
+      .from('#bp', { opacity: 0, duration: 1.2, ease: 'power2.out' }, '-=.45')
       .from('#portrait', { yPercent: 28, opacity: 0, duration: 1.3, ease: 'expo.out' }, '<.08')
       .from(
         '.hname .l1 .ch',
@@ -819,7 +931,7 @@
   }
   if (!hasG) return;
 
-  // Hero: pin, then write the signature
+  /* ---------- hero: pin, then write the signature ---------- */
   if (!reduce) {
     const paths = gsap.utils.toArray('#sign path');
     const sigTl = gsap.timeline({
@@ -827,7 +939,7 @@
     });
     sigTl
       .to('.signcue', { opacity: 0, duration: 0.3 }, 0)
-      .to('#bignum', { scale: 1.08, duration: 3, ease: 'none' }, 0)
+      .to('#bp', { opacity: 0.45, duration: 3, ease: 'none' }, 0)
       .to('#portrait', { scale: 0.94, transformOrigin: '50% 100%', duration: 3, ease: 'none' }, 0)
       .to('.hname', { y: -30, opacity: 0.55, duration: 3, ease: 'none' }, 0)
       .to('.hud-body,.hint', { opacity: 0, duration: 0.4 }, 0);
@@ -845,7 +957,7 @@
         (e) => {
           const mx = e.clientX / innerWidth - 0.5,
             my = e.clientY / innerHeight - 0.5;
-          gsap.to('.bignum-wrap', { x: -mx * 40, y: -my * 20, duration: 1.2, ease: 'power3.out' });
+
           gsap.to('#portrait', { x: mx * 18, duration: 1.2, ease: 'power3.out' });
         },
         { passive: true },
@@ -853,7 +965,7 @@
     }
   }
 
-  // Manifesto
+  /* ---------- manifesto ---------- */
   const man = document.getElementById('manifesto');
   (function split(node) {
     [...node.childNodes].forEach((ch) => {
@@ -891,7 +1003,7 @@
       },
     });
 
-  // Counters
+  /* ---------- counters ---------- */
   if (!reduce)
     document.querySelectorAll('[data-count]').forEach((el) => {
       const end = +el.dataset.count,
@@ -907,7 +1019,7 @@
       });
     });
 
-  // Marquees
+  /* ---------- marquees ---------- */
   if (!reduce) {
     const m1 = document.getElementById('mq1'),
       m2 = document.getElementById('mq2');
@@ -943,7 +1055,7 @@
     });
   }
 
-  // Reveals
+  /* ---------- reveals ---------- */
   if (!reduce) {
     gsap.utils
       .toArray('.glance')
@@ -981,7 +1093,7 @@
     }
   }
 
-  // Cursor, peek, magnetic
+  /* ---------- cursor, peek, magnetic ---------- */
   if (fine && !reduce) {
     const cur = document.querySelector('.cur'),
       ring = cur.querySelector('.ring'),
