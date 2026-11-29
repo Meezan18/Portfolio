@@ -728,22 +728,49 @@
     idle = false;
     document.querySelector('.cur').classList.add('xr');
   });
-  P.addEventListener('pointerleave', () => {
+  P.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
     idle = true;
     document.querySelector('.cur').classList.remove('xr');
   });
+  let touchT = 0;
+  P.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const b = P.getBoundingClientRect();
+    px = e.clientX - b.left;
+    py = e.clientY - b.top;
+    idle = false;
+    touchT = performance.now();
+  });
+  const touchEnd = (e) => {
+    if (e.pointerType === 'mouse') return;
+    setTimeout(() => {
+      if (performance.now() - touchT > 1500) idle = true;
+    }, 1600);
+  };
+  P.addEventListener('pointerup', touchEnd);
+  P.addEventListener('pointercancel', touchEnd);
   function drawXray(dt) {
     xx.clearRect(0, 0, W, H);
     if (!ascii) return;
     let tx, ty;
-    if (idle) {
+    if (idle && !fine) {
+      // phones: every 9s the lens drifts down onto the chest and shows the heartbeat, then lets go
+      const c = t % 9,
+        on = c > 1.2 && c < 5.2,
+        k = Math.min(1, Math.max(0, (c - 1.2) / 2.4)),
+        e = 1 - Math.pow(1 - k, 3);
+      tx = W * (0.62 + (0.765 - 0.62) * e);
+      ty = H * (0.6 + (0.885 - 0.6) * e);
+      xrT = on ? Math.min(W, H) * 0.105 : 0;
+    } else if (idle) {
       tx = W * (0.52 + Math.cos(t * 0.5) * 0.18);
       ty = H * (0.42 + Math.sin(t * 0.8) * 0.18);
-      xrT = fine ? 0 : 150;
+      xrT = 0;
     } else {
       tx = px;
       ty = py;
-      xrT = Math.min(W, H) * 0.15;
+      xrT = Math.min(W, H) * (fine ? 0.15 : 0.13);
     }
     if (idle && fine) {
       xrT = Math.min(W, H) * 0.09;
@@ -833,8 +860,11 @@
             ? 'HEARTBEAT.JS · 72 BPM'
             : 'VIEW SOURCE · x' + Math.round(xpx) + ' y' + Math.round(xpy),
         lw = xx.measureText(lbl).width;
-      const right = xpx + xr + 16 + lw < W,
-        lx = Math.max(10, Math.min(W - lw - 10, right ? xpx + xr + 16 : xpx - xr - 24 - lw)),
+      const pb = P.getBoundingClientRect(),
+        vL = Math.max(0, -pb.left) + 10,
+        vR = Math.min(W, innerWidth - pb.left) - 10,
+        right = xpx + xr + 16 + lw < vR,
+        lx = Math.max(vL, Math.min(vR - lw, right ? xpx + xr + 16 : xpx - xr - 24 - lw)),
         ly = Math.max(18, xpy - xr * 0.6 - 10);
       xx.fillStyle = 'rgba(19,11,7,.82)';
       xx.beginPath();

@@ -329,6 +329,9 @@
 .js-sign .sign .stamp {
   opacity: 0;
 }
+.tag-m {
+  display: none;
+}
 @media (max-width: 820px) {
   .portrait {
     height: min(64svh, 600px);
@@ -352,5 +355,35 @@
   }
   .hero-row p {
     display: none;
+  }
+  .hname {
+    left: 22px;
+    right: 22px;
+    top: calc(env(safe-area-inset-top, 0px) + 84px);
+  }
+  .hname .pre {
+    margin-bottom: 10px;
+    font-size: 10.5px;
+  }
+  .hname h1 {
+    font-size: min(22.5vw, 128px);
+  }
+  .hname .meta {
+    margin-top: 12px;
+  }
+  .tag-m {
+    display: block;
+    margin: 12px 0 0;
+    max-width: 30ch;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .portrait {
+    height: min(56svh, 560px);
+  }
+  .avail {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
 }

@@ -65,7 +65,7 @@
 .c-links a {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   padding: 14px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--accent-ink) 25%, transparent);
   font-family: var(--f-display);
@@ -263,15 +263,59 @@
   align-items: center;
   gap: 6px;
 }
-.foot-sig {
-  font-family: var(--f-sig);
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: 0;
-  text-transform: none;
-  transform: rotate(-4deg);
-  display: inline-block;
-  padding: 0 4px;
+.foot-name {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.c-links a .c-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+.c-ico {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.3), transparent 60%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 14px -8px rgba(19, 11, 7, 0.55);
+  transform: translateY(-2px);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.35s,
+    color 0.35s,
+    border-color 0.35s;
+}
+.c-ico svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+.c-links a:hover .c-ico,
+.c-links a:focus-visible .c-ico {
+  background-color: var(--accent-ink);
+  color: var(--accent);
+  border-color: var(--accent-ink);
+  transform: translateY(-2px) rotate(-8deg) scale(1.06);
+}
+@media (max-width: 600px) {
+  .c-ico {
+    width: 38px;
+    height: 38px;
+  }
+  .c-ico svg {
+    width: 16px;
+    height: 16px;
+  }
+  .c-links a .c-name {
+    gap: 12px;
+  }
 }
 .foot-crest {
   width: 64px;
