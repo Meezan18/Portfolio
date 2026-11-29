@@ -334,7 +334,8 @@
   const softC = document.getElementById('orbitSoft'),
     sfx = softC.getContext('2d');
   const SX = 0.32,
-    SY = 0.06;
+    SY = 0.06,
+    COARSE = matchMedia('(pointer:coarse)').matches;
   let SW = 0,
     SH = 0,
     Q = 1,
@@ -398,7 +399,7 @@
     if (!W || !img.naturalWidth) return;
     SW = W * (1 + SX * 2);
     SH = H * (1 + SY);
-    Q = Math.min(1, 760 / SW); // soft shadow: render small, let CSS scale it
+    Q = Math.min(1, (COARSE ? 440 : 760) / SW); // soft shadow: render small, let CSS scale it
     const cw = Math.round(SW * Q),
       ch = Math.round(SH * Q);
     orbC.width = cw;
@@ -581,6 +582,7 @@
     obx.drawImage(tmpC, 0, 0);
     obx.globalAlpha = 1;
     // penumbra: a softer, wider copy pushed further from the light (blurred by CSS)
+    if (COARSE) return;
     if (softC.width !== orbC.width) {
       softC.width = orbC.width;
       softC.height = orbC.height;
@@ -634,19 +636,25 @@
   };
   xrPath.c = {};
   function taper(x, d, w0, w1, col, glow) {
-    const { s, L } = xrPath(d),
-      n = Math.max(8, (L / 1.6) | 0);
-    let a = s.getPointAtLength(0);
+    const o = xrPath(d);
+    if (!o.pts) {
+      const n = Math.max(8, (o.L / 1.6) | 0);
+      o.pts = [];
+      for (let i = 0; i <= n; i++) {
+        const q = o.s.getPointAtLength((o.L * i) / n);
+        o.pts.push([q.x, q.y]);
+      }
+    }
+    const P = o.pts,
+      n = P.length - 1;
+    x.strokeStyle = col;
     for (let i = 1; i <= n; i++) {
-      const b = s.getPointAtLength((L * i) / n),
-        k = i / n;
+      const k = i / n;
       x.lineWidth = w0 + (w1 - w0) * k;
-      x.strokeStyle = col;
       x.beginPath();
-      x.moveTo(a.x, a.y);
-      x.lineTo(b.x, b.y);
+      x.moveTo(P[i - 1][0], P[i - 1][1]);
+      x.lineTo(P[i][0], P[i][1]);
       x.stroke();
-      a = b;
     }
   }
   function drawXrHeart(x, cx, cy, S, beat, alpha) {
@@ -750,8 +758,8 @@
   };
   P.addEventListener('pointerup', touchEnd);
   P.addEventListener('pointercancel', touchEnd);
+  let xrBlank = false;
   function drawXray(dt) {
-    xx.clearRect(0, 0, W, H);
     if (!ascii) return;
     let tx, ty;
     if (idle && !fine) {
@@ -778,7 +786,15 @@
     xr += (xrT - xr) * 0.12;
     xpx += (tx - xpx) * 0.18;
     xpy += (ty - xpy) * 0.18;
-    if (xr < 2) return;
+    if (xr < 2) {
+      if (!xrBlank) {
+        xx.clearRect(0, 0, W, H);
+        xrBlank = true;
+      }
+      return;
+    } // hidden lens: leave the layer alone
+    xrBlank = false;
+    xx.clearRect(0, 0, W, H);
     xx.save();
     xx.beginPath();
     xx.arc(xpx, xpy, xr, 0, Math.PI * 2);
@@ -905,9 +921,14 @@
       Math.floor(modeT / 1.6) !== Math.floor((modeT - dt) / 1.6)
     )
       projI++;
+    if (COARSE) {
+      odd = !odd;
+      if (odd) return;
+    } // phones: portrait layers at 30fps, half the work
     drawOrbit();
     drawXray(dt);
   }
+  let odd = false;
   function startPortrait() {
     sizeCanvases();
     if (reduce) {

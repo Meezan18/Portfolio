@@ -144,9 +144,12 @@
   size();
   addEventListener('resize', size);
   document.fonts && document.fonts.ready.then(measure);
-  setInterval(() => {
-    if (on) measure();
-  }, 400);
+  setInterval(
+    () => {
+      if (on && !quiet) measure();
+    },
+    fine ? 400 : 1000,
+  );
   new IntersectionObserver((es) => {
     on = es[0].isIntersecting;
     if (on) requestAnimationFrame(loop);
@@ -509,8 +512,19 @@
       const op = parseFloat(getComputedStyle(cv).opacity);
       if (op > 0.2 || performance.now() - born > 6000) T0 = performance.now();
     }
-    draw(R ? 20 : T0 === null ? 0 : (performance.now() - T0) / 1000);
+    const tt = R ? 20 : T0 === null ? 0 : (performance.now() - T0) / 1000;
+    // phones: once the walkthrough has settled, the guides are still, so paint once and rest until a tap
+    if (!fine && tt > 12 && performance.now() > tapUntil + 700) {
+      if (!quiet) {
+        draw(tt);
+        quiet = true;
+      }
+    } else {
+      quiet = false;
+      draw(tt);
+    }
     requestAnimationFrame(loop);
   }
+  let quiet = false;
   requestAnimationFrame(loop);
 })();
